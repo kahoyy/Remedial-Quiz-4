@@ -6,6 +6,9 @@ from django.core.exceptions import ValidationError
 from django.db import IntegrityError
 from .models import Profile, CustomUser
 from jobs.models import Job, JobApplicant
+from django.contrib.auth.decorators import login_required
+from .forms import ProfileForm
+
 
 # Create your views here.
 
@@ -82,41 +85,60 @@ def signin_view(request):
         if user is not None:
             login(request, user)
             if not Profile.objects.filter(user=user).exists():
-                print('User does not have a profile.')
-            print('User has a profile.')
+                return redirect('auth:profile_create')
+            else:
+                return redirect('posts:post-list')
         else:
             messages.error(request, 'Invalid email or password')
     return render(request, 'auth/signin.html')
 
+@login_required
 def profile_create_view(request):
-    pass
-def profile_view(request):
-    if not request.user.is_authenticated:
-        messages.error(request, 'Please sign in first.')
-        return redirect('auth:signin')
-
-    profile = Profile.objects.filter(user=request.user).first()
-    if profile:
-        user = request.user
-        if user.is_admin and user.is_staff:
-            job_posted = Job.objects.filter(user=user)
-            context = {
-                'profile': profile,
-                'job_posted': job_posted,
-                'user': user,
-            }
-        else:
-            applied_jobs = JobApplicant.objects.filter(user=user)
-            context = {
-                'profile': profile,
-                'applied_jobs': applied_jobs,
-                'user': user,
-            }
-        return render(request, 'auth/profile_view.html', context)
+    if request.method == 'POST':
+        form = ProfileForm(request.POST, request.FILES)
+        if form.is_valid():
+            profile = form.save(commit=False)
+            profile.user = request.user
+            profile.save()
+            return redirect('posts:post-list')
     else:
+        form = ProfileForm()
+    return render(request, 'auth/profile_create.html', {'form': form})
+
+@login_required
+def profile_view(request):
+    profile = Profile.objects.filter(user=request.user).first()
+    if not profile:
         messages.info(request, 'Profile does not exist.')
         return redirect('auth:profile_create')
+
+    if request.user.is_admin and request.user.is_staff:
+        job_posted = Job.objects.filter(user=request.user)
+        context = {
+            'profile': profile,
+            'job_posted': job_posted,
+        }
+    else:
+        applied_jobs = JobApplicant.objects.filter(user=request.user)
+        context = {
+            'profile': profile,
+            'applied_jobs': applied_jobs,
+        }
+    return render(request, 'auth/profile_view.html', context)
 
 def logout_view(request):
     logout(request)
     return redirect('auth:signin')
+
+@login_required
+def profile_completion(request):
+    if request.method == 'POST':
+        form = ProfileForm(request.POST, request.FILES)
+        if form.is_valid():
+            profile = form.save(commit=False)
+            profile.user = request.user
+            profile.save()
+            return redirect('posts:list')
+    else:
+        form = ProfileForm()
+    return render(request, 'auth/profile_create.html', {'form': form})

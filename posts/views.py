@@ -19,14 +19,17 @@ class PostListView(ListView):
     
     
 class PostDetailSlugView(DetailView):
-    queryset = Post.objects.all()
+    model = Post
     template_name = 'posts/post_detail.html'
-    
+    slug_field = 'slug'
+    slug_url_kwarg = 'slug'
+
+
 class PostDeleteView(DeleteView):
     model = Post
     template_name = 'posts/post_confirm_delete.html'
-    success_url = 'posts:post-list'
-    
+    success_url = reverse_lazy('posts:post-list')
+
     def get_object(self, queryset=None):
         obj = super().get_object(queryset)
         if obj.user != self.request.user:
@@ -34,8 +37,12 @@ class PostDeleteView(DeleteView):
         return obj
     
 class PostUpdateView(LoginRequiredMixin, UpdateView):
+    model = Post
+    form_class = PostForm
+    template_name = 'posts/post_update.html'
+    slug_field = 'slug'
+    slug_url_kwarg = 'slug'
 
-    
     def get_object(self, queryset=None):
         obj = super().get_object(queryset)
         if obj.user != self.request.user:

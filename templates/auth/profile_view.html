@@ -40,6 +40,70 @@
             </div>
         </div>
     </div>
+    <!-- Jobs Section -->
+    <div class="row justify-content-center mb-4">
+        <div class="col-lg-8">
+            {% if job_posted %}
+                <p>Jobs found: {{ job_posted|length }}</p>
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <h4 class="mb-3">Jobs Created</h4>
+                        {% if job_posted %}
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Date Created</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for job in job_posted %}
+                                        <tr>
+                                            <td>{{ job.job_title }}</td>
+                                            <td>{{ job.created_at|date:'Y-m-d' }}</td>
+                                            <td>Active</td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr><td colspan="3">No jobs created.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+            {% if applied_jobs %}
+                <div class="card shadow-sm mb-3">
+                    <div class="card-body">
+                        <h4 class="mb-3">Jobs Applied</h4>
+                        {% if applied_jobs %}
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Date Applied</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for application in applied_jobs %}
+                                        <tr>
+                                            <td>{{ application.job.job_title }}</td>
+                                            <td>{{ application.applied_date|date:'Y-m-d' }}</td>
+                                            <td>{{ application.status }}</td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr><td colspan="3">No jobs applied.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
 </div>
 
 <style>

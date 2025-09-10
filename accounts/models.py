@@ -9,7 +9,10 @@ def get_filename_ext(filepath):
     return name, ext
 
 def upload_image_path(instance, filename):
-    pass
+    name, ext = get_filename_ext(filename)
+    user_id = instance.user.id if hasattr(instance, 'user') else instance.id
+    final_filename = f"{name}{ext}"
+    return f"profile_picture/{user_id}/{final_filename}"
 
 class UserManager(BaseUserManager):
     def create_user(self, email, username, password=None, is_active=True, is_staff=False, is_admin=False):
